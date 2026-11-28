@@ -21,7 +21,7 @@ version = (source / 'VERSION').read_text().strip()
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-beta\.[0-9]+)?', version):
     raise RuntimeError('Invalid release version')
 package_version = version.split('-')[0]
-build_number = '4'
+build_number = '5'
 license_path = args.macfuse_license or source / 'ThirdParty/macFUSE-LICENSE.txt'
 work = args.work.resolve()
 output = args.output.resolve()
@@ -68,7 +68,7 @@ info = {
     'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': version,
     'CFBundleVersion': build_number, 'LSUIElement': True, 'LSMinimumSystemVersion': '15.4',
     'NSHighResolutionCapable': True, 'CFBundleIconFile': 'AppIcon',
-    'NSRemovableVolumesUsageDescription': '轻盘需要显示外接磁盘并在 Finder 中启用 NTFS 读写。',
+    'NSRemovableVolumesUsageDescription': '轻盘需要显示外接磁盘与安装映像，并在 Finder 中启用 NTFS 读写。',
     'QingPanHelperHash': cdhash(helper),
 }
 with (contents / 'Info.plist').open('wb') as f: plistlib.dump(info, f)

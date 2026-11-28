@@ -1,4 +1,4 @@
-light-disk / 轻盘 0.1.3-beta.1
+light-disk / 轻盘 0.1.4-beta.1
 
 # Install, upgrade and uninstall
 
@@ -6,12 +6,12 @@ light-disk / 轻盘 0.1.3-beta.1
 
 ## 1. Download and verify
 
-Apple Silicon only. Full local validation used macOS 27.0.1. Current tag: `v0.1.3-beta.1`; asset: `light-disk-0.1.3-beta.1-arm64.dmg`. The 15.4+ deployment target is not a claim that every OS version was tested.
+Apple Silicon only. Full local validation used macOS 27.0.1. This build: `0.1.4-beta.1`; asset: `light-disk-0.1.4-beta.1-arm64.dmg`. The 15.4+ deployment target is not a claim that every OS version was tested.
 
-Download the DMG and SHA256SUMS.txt from [Releases](https://github.com/AnthonyChenny/light-disk/releases), then compare the output below with the checksum in the same Release:
+Find the matching DMG and its checksum on the [release page](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1). From your Downloads folder, run the command below to check the file:
 
 ```sh
-shasum -a 256 light-disk-0.1.3-beta.1-arm64.dmg
+shasum -a 256 light-disk-0.1.4-beta.1-arm64.dmg
 ```
 
 The source ZIP includes the matching NTFS engine source and modifications; end users do not need it to install.
@@ -52,6 +52,12 @@ Open System Settings → Privacy & Security → Full Disk Access:
 5. Relaunch light-disk; follow any system prompt to quit and reopen it.
 
 Full Disk Access is broad. The helper uses it to open physical disks; its exposed interface restricts operations to validated external physical NTFS partitions. Publishing its source does not narrow the OS permission. The device user must authorize it; notarization does not grant it automatically.
+
+## Local storage and installer images (0.1.4 Beta)
+
+- **Local disk**: shows total and free capacity for the current startup disk with a Finder action and no eject control. APFS uses shared container capacity and one startup card, without duplicate Data, Preboot, VM or Recovery cards. Free capacity excludes some purgeable space, so it may differ from macOS Storage settings.
+- **External disks**: existing NTFS/exFAT behavior is retained.
+- **Disk images**: opening a DMG adds its mounted installer volume automatically. Eject safely detaches the whole image; busy images require closing files and retrying. Installed Apps in Applications are not disk images; a standalone PKG creates no image card.
 
 ## 6. Connect and use a disk
 

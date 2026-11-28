@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             button.image = NSImage(systemSymbolName: "externaldrive", accessibilityDescription: "轻盘")
             button.image?.isTemplate = true
             button.target = self; button.action = #selector(toggleMenu)
-            button.toolTip = "轻盘 · 外接硬盘"
+            button.toolTip = "轻盘 · 本机磁盘、外接硬盘与磁盘映像"
         }
         popover.behavior = .transient
         popover.delegate = self

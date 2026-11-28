@@ -13,7 +13,7 @@
 <img src="docs/screenshots/disks.jpg" alt="轻盘的数据分卷列表，提供详情、打开 Finder 和安全推出" width="380">
 <img src="docs/screenshots/settings.jpg" alt="轻盘设置：登录启动、自动写入和读写组件状态" width="510">
 
-以上为真实运行截图。截图来自 0.1.2，公开 Beta 沿用该界面；界面中出现的“本地签名测试版”与 Beta 的签名状态一致。
+以上为 0.1.2 的历史运行截图；0.1.4 增加本机磁盘与磁盘映像分组，界面中出现的“本地签名测试版”与 Beta 的签名状态一致。
 
 ## 功能
 
@@ -22,6 +22,12 @@
 - 菜单栏查看容量、读写状态、磁盘详情和安全推出；普通屏幕约显示四张卡片。
 - 可选登录后自动启动，无账号、广告、遥测或云同步。
 - NTFS-3G + macFUSE FSKit，不自动回退到内核扩展；异常卷停止写入接管。
+
+## 本机空间与安装映像（0.1.4 Beta）
+
+- **本机磁盘**：显示当前启动盘的总容量与可用空间，可在 Finder 打开；不提供推出。APFS 按共享容器统计，只显示一张启动盘卡片，不重复列出 Data、Preboot、VM 或 Recovery。可用空间不包含系统可能清理的全部“可清除”空间，与系统“储存空间”的数字可能不同。
+- **外接磁盘**：原有 NTFS/exFAT 等使用方式不变。
+- **磁盘映像**：双击 DMG 后，已挂载的安装卷自动出现，点击“推出”安全卸载整个映像；占用时提示关闭文件后重试。这里显示的是安装卷，不是已复制到“应用程序”的 App；单独运行 PKG 不会产生磁盘映像卡片。
 
 ## 支持范围
 
@@ -40,7 +46,7 @@
 | 顺序 | 下载什么 | 点击下载 |
 |---|---|---|
 | ① | 官方 macFUSE 5.5.0，文件名 `macfuse-5.5.0.dmg` | [下载 macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg)（[官方发布页](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)） |
-| ② | 轻盘 Beta，文件名 `light-disk-0.1.3-beta.1-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.3-beta.1/light-disk-0.1.3-beta.1-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.3-beta.1)） |
+| ② | 轻盘 Beta，文件名 `light-disk-0.1.4-beta.1-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)） |
 
 ### 第一步：安装 macFUSE
 
@@ -52,7 +58,7 @@
 
 ### 第三步：安装轻盘
 
-双击 `light-disk-0.1.3-beta.1-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
+双击 `light-disk-0.1.4-beta.1-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
 
 ### 第四步：允许轻盘访问硬盘
 
@@ -74,7 +80,7 @@
 
 自写 Swift 代码采用 [MIT](LICENSE)。NTFS-3G 及其修改保留各自 GPL/LGPL 许可；macFUSE 是独立依赖，具有包括商业二进制捆绑限制在内的单独许可。**MIT 不适用于整个依赖集合**。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-当前 Release 的手动附件只保留 DMG，普通用户只下载它。GitHub 自动提供的两个 `Source code` 下载项面向开发者，包含标签对应的引擎源码、补丁和构建脚本，无需安装。校验值放在发布说明中；本地 `dist/` 保留构建审计文件，不随 Git 提交。[当前版本说明](docs/releases/v0.1.3-beta.1.md)
+当前 Release 的手动附件只保留 DMG，普通用户只下载它。GitHub 自动提供的两个 `Source code` 下载项面向开发者，包含标签对应的引擎源码、补丁和构建脚本，无需安装。校验值放在发布说明中；本地 `dist/` 保留构建审计文件，不随 Git 提交。[当前版本说明](docs/releases/v0.1.4-beta.1.md)
 
 ## 验证与限制
 

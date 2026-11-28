@@ -13,7 +13,7 @@ Apple Silicon (M series) only. Full local validation used macOS 27.0.1; 15.4+ is
 | Order | File | Download |
 |---|---|---|
 | ① | Official `macfuse-5.5.0.dmg` | [Download macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg) ([official release](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)) |
-| ② | `light-disk-0.1.3-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.3-beta.1/light-disk-0.1.3-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.3-beta.1)) |
+| ② | `light-disk-0.1.4-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)) |
 
 ### Step 1: Install macFUSE
 
@@ -25,7 +25,7 @@ Open **System Settings → General → Login Items & Extensions → File System 
 
 ### Step 3: Install light-disk
 
-Open `light-disk-0.1.3-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
+Open `light-disk-0.1.4-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
 
 ### Step 4: Authorize disk access
 
@@ -46,6 +46,12 @@ Open **Finder → Applications → 轻盘**, click its disk icon in the top menu
 ## If extension switches do not respond
 
 Try File System Extensions in the “By Category” view rather than only toggling “By Application”. See the [official guide](https://github.com/macfuse/macfuse/wiki/Getting-Started) and [upstream issue #1194](https://github.com/macfuse/macfuse/issues/1194). Report persistent failures; do not edit system databases or reduce startup security.
+
+## Local storage and installer images (0.1.4 Beta)
+
+- **Local disk**: shows total and free capacity for the current startup disk with a Finder action and no eject control. APFS uses shared container capacity and one startup card, without duplicate Data, Preboot, VM or Recovery cards. Free capacity excludes some purgeable space, so it may differ from macOS Storage settings.
+- **External disks**: existing NTFS/exFAT behavior is retained.
+- **Disk images**: opening a DMG adds its mounted installer volume automatically. Eject safely detaches the whole image; busy images require closing files and retrying. Installed Apps in Applications are not disk images; a standalone PKG creates no image card.
 
 ## Troubleshooting
 

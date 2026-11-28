@@ -13,7 +13,7 @@
 | 顺序 | 下载什么 | 点击下载 |
 |---|---|---|
 | ① | 官方 macFUSE 5.5.0，文件名 `macfuse-5.5.0.dmg` | [下载 macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg)（[官方发布页](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)） |
-| ② | 轻盘 Beta，文件名 `light-disk-0.1.3-beta.1-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.3-beta.1/light-disk-0.1.3-beta.1-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.3-beta.1)） |
+| ② | 轻盘 Beta，文件名 `light-disk-0.1.4-beta.1-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)） |
 
 ### 第一步：安装 macFUSE
 
@@ -25,7 +25,7 @@
 
 ### 第三步：安装轻盘
 
-双击 `light-disk-0.1.3-beta.1-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
+双击 `light-disk-0.1.4-beta.1-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
 
 ### 第四步：允许轻盘访问硬盘
 
@@ -46,6 +46,12 @@
 ## 补充：扩展开关没有反应
 
 尝试在“登录项与扩展”的“按类别”入口打开文件系统扩展，而不只在“按应用”里点开关。[macFUSE 官方指南](https://github.com/macfuse/macfuse/wiki/Getting-Started)与[上游问题 #1194](https://github.com/macfuse/macfuse/issues/1194)可供参考。仍失败请反馈，不要编辑系统数据库或降低启动安全性。
+
+## 本机空间与安装映像（0.1.4 Beta）
+
+- **本机磁盘**：显示当前启动盘的总容量与可用空间，可在 Finder 打开；不提供推出。APFS 按共享容器统计，只显示一张启动盘卡片，不重复列出 Data、Preboot、VM 或 Recovery。可用空间不包含系统可能清理的全部“可清除”空间，与系统“储存空间”的数字可能不同。
+- **外接磁盘**：原有 NTFS/exFAT 等使用方式不变。
+- **磁盘映像**：双击 DMG 后，已挂载的安装卷自动出现，点击“推出”安全卸载整个映像；占用时提示关闭文件后重试。这里显示的是安装卷，不是已复制到“应用程序”的 App；单独运行 PKG 不会产生磁盘映像卡片。
 
 ## 常见问题
 

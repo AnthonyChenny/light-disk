@@ -1,4 +1,4 @@
-light-disk / 轻盘 0.1.3-beta.1
+light-disk / 轻盘 0.1.4-beta.1
 
 # 安装、升级与卸载
 
@@ -6,15 +6,15 @@ light-disk / 轻盘 0.1.3-beta.1
 
 ## 1. 下载与核对
 
-仅面向 Apple Silicon；完整实测系统是 macOS 27.0.1。当前 Release 为 `v0.1.3-beta.1`，文件名 `light-disk-0.1.3-beta.1-arm64.dmg`。构建目标 15.4+ 不等于每个系统版本均已验证。
+仅面向 Apple Silicon；完整实测系统是 macOS 27.0.1。本安装包版本为 `0.1.4-beta.1`，文件名 `light-disk-0.1.4-beta.1-arm64.dmg`。构建目标 15.4+ 不等于每个系统版本均已验证。
 
-从 [Releases](https://github.com/AnthonyChenny/light-disk/releases) 下载 DMG 和 SHA256SUMS.txt。终端进入下载目录后可执行：
+在[本版发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)可下载对应的 DMG 并查看校验值。终端进入下载目录后可执行：
 
 ```sh
-shasum -a 256 light-disk-0.1.3-beta.1-arm64.dmg
+shasum -a 256 light-disk-0.1.4-beta.1-arm64.dmg
 ```
 
-将输出与同一 Release 的 SHA256SUMS.txt 对比。源码 ZIP 包含该版引擎对应源码与补丁，不是普通用户安装必需文件。
+将输出与同一 Release 说明中的校验值对比。源码 ZIP 包含该版引擎对应源码与补丁，不是普通用户安装必需文件。
 
 ## 2. 先安装 macFUSE
 
@@ -52,6 +52,12 @@ macFUSE 提供文件系统与 macOS 的桥接；NTFS-3G 负责 NTFS 数据读写
 5. 重新打开轻盘；若设置提示需退出并重开，请按提示执行。
 
 完全磁盘访问权限范围较广，辅助服务用它打开实盘。服务接口只允许经过身份校验的外接物理 NTFS 分卷；源代码公开不代表系统权限范围变小。此权限必须由设备用户决定，公证也不会自动授予。
+
+## 本机空间与安装映像（0.1.4 Beta）
+
+- **本机磁盘**：显示当前启动盘的总容量与可用空间，可在 Finder 打开；不提供推出。APFS 按共享容器统计，只显示一张启动盘卡片，不重复列出 Data、Preboot、VM 或 Recovery。可用空间不包含系统可能清理的全部“可清除”空间，与系统“储存空间”的数字可能不同。
+- **外接磁盘**：原有 NTFS/exFAT 等使用方式不变。
+- **磁盘映像**：双击 DMG 后，已挂载的安装卷自动出现，点击“推出”安全卸载整个映像；占用时提示关闭文件后重试。这里显示的是安装卷，不是已复制到“应用程序”的 App；单独运行 PKG 不会产生磁盘映像卡片。
 
 ## 6. 连接与使用
 

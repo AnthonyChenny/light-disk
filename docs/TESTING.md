@@ -26,3 +26,14 @@ The v0.1.3-beta.1 source tree was built from its pinned NTFS source archive and 
 The freshly built engine also passed an 8 MiB read/write round trip using an inherited descriptor after pathname access was removed; Unicode/spaces, rename and delete passed. This used only a disposable NTFS image. No physical user disk was written in this public-packaging round.
 
 GitHub Actions subsequently passed repository checks, a release build and policy checks on commit `f751673` ([run](https://github.com/AnthonyChenny/light-disk/actions/runs/44670157230)). The extension settings entry point was adjusted to compile with the hosted runner SDK. Hosted CI does not extend physical-disk or clean-install coverage. Source is pushed to GitHub; binary assets remain local until a Release is explicitly created.
+
+## 0.1.4-beta.1 local validation — 2026-11-28
+
+- arm64 release build and 58 policy/identity/subprocess checks passed. The existing privileged NTFS rejection cases for internal disks, images, whole devices and identity changes remain in the suite.
+- Actual inventory showed one startup card with APFS container capacity and nonzero free space, the two existing external data volumes, and mounted HFS+/APFS software images. Startup System/Data/Recovery volumes were not duplicated. No user physical drive was ejected or written during this change.
+- Disposable 64 MiB HFS+ and APFS images passed detection, the exact eject operation used by the App, inventory disappearance and cleanup. APFS correctly detached its backing image device across its synthetic container.
+- A separate disposable HFS+ image held busy by a process remained mounted after an ordinary eject attempt; it was safely detached after that process exited. No force option is used.
+- The built App preview was inspected with accessibility and a screenshot: local capacity, three sections, details/Finder actions and eject controls were present; the startup card had no eject control. Four cards fit in the preview's scroll area. Disk Arbitration updates also removed the disposable image while the preview was open.
+- Local release packaging checks covered DMG verification, package content, ad-hoc signatures and App/helper hash pairing. The installed app was left in place during validation.
+
+Existing toolchain warnings about missing optional CommandLineTools framework/library search paths did not prevent the release build. On macOS 27, hdiutil emits a deprecation notice for image creation/attachment while those operations still complete. This does not extend filesystem write, clean installation or OS-version coverage beyond the prior records.

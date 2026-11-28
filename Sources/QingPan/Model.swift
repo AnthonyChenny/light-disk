@@ -99,7 +99,7 @@ final class AppModel: ObservableObject {
         guard !refreshing else { needsRefresh = true; return }; refreshing = true
         let revision = inventoryRevision
         worker.async { [weak self] in
-            let result = Result { try DiskPresentation.inventory(includeImages: CommandLine.arguments.contains("--test-images")) }
+            let result = Result { try DiskListInventory.scan() }
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.refreshing = false
@@ -141,14 +141,14 @@ final class AppModel: ObservableObject {
     }
     private func mountEligible() {
         guard autoMount, componentReady else { return }
-        for disk in volumes where disk.isNTFS && (disk.readOnly || !disk.isMounted) && !attempted.contains(disk.fingerprint) && !busy.contains(disk.id) {
+        for disk in volumes where disk.canEnableNTFSWrite && (disk.readOnly || !disk.isMounted) && !attempted.contains(disk.fingerprint) && !busy.contains(disk.id) {
             // An existing driver needs a deliberate first manual operation, not an automatic takeover.
             if hasParagon { messages[disk.id] = "检测到其他 NTFS 驱动，请先停用其自动挂载"; continue }
             mount(disk)
         }
     }
     func mount(_ disk: DiskVolume) {
-        guard !busy.contains(disk.id) else { return }
+        guard disk.canEnableNTFSWrite, !busy.contains(disk.id) else { return }
         notice = nil
         attempted.insert(disk.fingerprint); busy.insert(disk.id); messages[disk.id] = "正在启用写入…"
         client.perform(HelperRequest(action: "mount", disk: disk.id, expectedUUID: disk.uuid)) { [weak self] response in
@@ -166,8 +166,10 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.open(URL(fileURLWithPath: disk.mountPoint))
     }
     func eject(_ disk: DiskVolume) {
-        let parent = DiskPresentation.physicalDisk(disk)
-        let related = volumes.filter { DiskPresentation.physicalDisk($0) == parent }
+        guard disk.canEject else { error = "本机磁盘仅供查看，不能推出。"; return }
+        let parent = disk.ejectDevice
+        let related = volumes.filter { $0.ejectDevice == parent }
+        guard related.allSatisfy(\.canEject) else { error = "此设备包含正在使用的启动盘，不能推出。"; return }
         let ids = Set(related.map(\.id))
         guard busy.isDisjoint(with: ids), !ids.isEmpty else { return }
         let identities = Dictionary(uniqueKeysWithValues: related.map { ($0.id, $0.fingerprint) })
@@ -180,7 +182,7 @@ final class AppModel: ObservableObject {
             if response.success {
                 self.volumes.removeAll { identities[$0.id] == $0.fingerprint }
                 for id in ids { self.messages[id] = nil }
-                self.notice = "已推出「\(disk.name)」，可以拔线"
+                self.notice = disk.isImage ? "已推出磁盘映像「\(disk.name)」" : "已推出「\(disk.name)」，可以拔线"
             } else { self.error = response.message }
             self.refresh()
         }
@@ -189,7 +191,7 @@ final class AppModel: ObservableObject {
             return
         }
         operations.async {
-            let result = Result { try Command.run("/usr/sbin/diskutil", ["eject", "/dev/" + disk.id]) }
+            let result = Result { try DiskEjection.run(disk) }
             DispatchQueue.main.async {
                 switch result {
                 case .success(let output) where output.status == 0: complete(HelperResponse(true, "已安全推出"))

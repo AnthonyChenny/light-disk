@@ -57,7 +57,73 @@ expect(!injection[3].contains(",remove_hiberfile="), "disk label cannot inject m
 expect(ProbeFailure.message(status: 14, details: "Failed to open /dev/disk7s1: Operation not permitted").contains("系统拒绝"), "EPERM is not mislabeled as confirmed hibernation")
 expect(ProbeFailure.message(status: 15, details: "").contains("未正常卸载"), "unclean volume remains read only with actionable message")
 expect(ProbeFailure.message(status: 13, details: "Input/output error").contains("Input/output error"), "preserve concrete diagnostic reason")
+let startup: [String: Any] = ["DeviceIdentifier": "disk3s1s1", "VolumeName": "Macintosh HD", "FilesystemType": "apfs", "Internal": true, "WholeDisk": false, "MountPoint": "/", "APFSContainerReference": "disk3", "APFSContainerSize": 1_000_000, "APFSContainerFree": 400_000, "FreeSpace": 0, "WritableVolume": false]
+let data: [String: Any] = ["DeviceIdentifier": "disk3s5", "VolumeName": "Data", "FilesystemType": "apfs", "Internal": true, "WholeDisk": false, "MountPoint": "/System/Volumes/Data", "APFSContainerReference": "disk3"]
+let image: [String: Any] = ["DeviceIdentifier": "disk12s1", "VolumeName": "Installer", "FilesystemType": "hfs", "Internal": false, "WholeDisk": false, "MountPoint": "/Volumes/Installer", "BusProtocol": "Disk Image", "ParentWholeDisk": "disk12", "WritableVolume": false]
+let display = DiskListInventory.normalize(records: [startup, data, physical, synthetic, image], startup: startup)
+expect(display.count == 3, "one local disk, one managed physical NTFS, one image; no duplicate Data")
+let local = display.first { $0.kind == .local }!
+expect(local.isStartup && local.size == 1_000_000 && local.free == 400_000, "startup capacity uses APFS shared container, not zero snapshot free space")
+expect(!local.canEject && !local.canEnableNTFSWrite, "local startup disk has no eject or NTFS takeover")
+expect(throwsError { _ = try DiskEjection.run(local) }, "eject operation rejects startup before launching any command")
+let displayedImage = display.first { $0.kind == .image }!
+expect(displayedImage.canEject && !displayedImage.canEnableNTFSWrite && displayedImage.ejectDevice == "disk12", "read-only installer can eject without writable helper")
+expect(display.first { $0.id == "disk7s1" }?.isManagedMount == true, "display keeps existing managed NTFS identity")
+var unmountedImage = image; unmountedImage.removeValue(forKey: "MountPoint")
+expect(DiskListInventory.normalize(records: [unmountedImage], startup: nil).isEmpty, "unmounted image disappears")
+var wholeImage = image; wholeImage["WholeDisk"] = true; wholeImage["DeviceIdentifier"] = "disk12"
+expect(DiskListInventory.normalize(records: [wholeImage], startup: nil).count == 1, "whole-device filesystem image is visible")
+expect(DiskInventory.normalize(records: [wholeImage], includeImages: true).isEmpty, "helper inventory still rejects whole-device images")
+var ntfsImage = image; ntfsImage["FilesystemType"] = "ntfs"
+expect(!DiskVolume(info: ntfsImage).canEnableNTFSWrite, "displaying an NTFS image never enables privileged takeover")
+expect(throwsError { try DiskPolicy.validate(DiskVolume(info: ntfsImage), expectedUUID: "image") }, "helper still rejects image NTFS")
+var efi = image; efi["Content"] = "EFI"
+expect(DiskListInventory.normalize(records: [efi], startup: nil).isEmpty, "real EFI is hidden")
+var namedEFI = image; namedEFI["VolumeName"] = "EFI"
+expect(DiskListInventory.normalize(records: [namedEFI], startup: nil).count == 1, "user volume named EFI remains visible")
+expect(DiskListInventory.normalize(records: [synthetic], startup: nil).isEmpty, "orphan FSKit synthetic mount is not shown as installer")
+var externalStartup = startup; externalStartup["Internal"] = false
+var externalData = data; externalData["Internal"] = false
+var recovery = externalData; recovery["DeviceIdentifier"] = "disk3s3"; recovery["MountPoint"] = "/Volumes/Recovery"
+let externalBoot = DiskListInventory.normalize(records: [externalStartup, externalData, recovery], startup: externalStartup)
+expect(externalBoot.count == 1 && !externalBoot[0].canEject, "external boot container also protected and not counted twice")
+let imageMap = DiskListInventory.imageDevices(images: [["system-entities": [["dev-entry": "/dev/disk12"], ["dev-entry": "/dev/disk12s1"], ["dev-entry": "/dev/disk13"], ["dev-entry": "/dev/disk13s1"]]]])
+expect(imageMap["disk13s1"] == "disk12" && imageMap["disk12s1"] == "disk12", "APFS synthesized and physical image devices detach together")
+var apfsImage = image; apfsImage["DeviceIdentifier"] = "disk13s1"; apfsImage["QingPanEjectDevice"] = imageMap["disk13s1"]; apfsImage["ParentWholeDisk"] = "disk13"
+expect(DiskVolume(info: apfsImage).ejectDevice == "disk12", "APFS image eject targets backing image, not synthetic container")
+expect(DiskListInventory.imageDevices(images: [["system-entities": [["dev-entry": "/dev/disk12s1"]]]]).isEmpty, "invalid image root does not produce an eject target")
 print("PASS: \(checks) policy, identity and subprocess checks")
+if CommandLine.arguments.contains("--display-inventory") {
+    let disks = try DiskListInventory.scan()
+    for disk in disks { print("DISPLAY: \(disk.id) \(disk.kind) \(disk.name) mounted=\(disk.isMounted) total=\(disk.size) free=\(disk.free) eject=\(disk.canEject) target=\(disk.ejectDevice)") }
+    expect(disks.filter { $0.isStartup }.count == 1 && disks.first { $0.isStartup }!.size > 0, "real startup disk has capacity and one card")
+    if let index = CommandLine.arguments.firstIndex(of: "--expect-image"), CommandLine.arguments.count > index + 1 {
+        let name = CommandLine.arguments[index + 1]
+        expect(disks.contains { $0.name == name && $0.kind == .image && $0.canEject }, "real mounted fixture appears as ejectable image")
+    }
+    if let index = CommandLine.arguments.firstIndex(of: "--eject-fixture"), CommandLine.arguments.count > index + 1 {
+        let name = CommandLine.arguments[index + 1]
+        guard name.hasPrefix("QPTEST-"), let fixture = disks.first(where: { $0.name == name && $0.isImage }) else {
+            throw Failure("Only a disposable QPTEST- image may be ejected by this test")
+        }
+        let result = try DiskEjection.run(fixture)
+        expect(result.status == 0, "fixture eject succeeds through the same operation as the app")
+        expect(!(try DiskListInventory.scan()).contains { $0.fingerprint == fixture.fingerprint }, "ejected fixture disappears")
+    }
+    if let index = CommandLine.arguments.firstIndex(of: "--expect-busy-fixture"), CommandLine.arguments.count > index + 1 {
+        let name = CommandLine.arguments[index + 1]
+        guard name.hasPrefix("QPTEST-"), let fixture = disks.first(where: { $0.name == name && $0.isImage }) else {
+            throw Failure("Only a disposable QPTEST- image may be tested")
+        }
+        let result = try DiskEjection.run(fixture)
+        expect(result.status != 0, "busy fixture is not force-ejected")
+        expect((try DiskListInventory.scan()).contains { $0.fingerprint == fixture.fingerprint }, "busy fixture remains mounted and visible")
+    }
+    if let index = CommandLine.arguments.firstIndex(of: "--absent-image"), CommandLine.arguments.count > index + 1 {
+        expect(!disks.contains { $0.name == CommandLine.arguments[index + 1] }, "ejected fixture disappears from real inventory")
+    }
+    print("PASS: real display inventory")
+}
 if CommandLine.arguments.contains("--inventory") {
     let disks = try DiskInventory.externalVolumes(includeImages: true)
     for disk in disks { print("INVENTORY: \(disk.id) \(disk.name) \(disk.format) mounted=\(disk.isMounted) readonly=\(disk.readOnly) free=\(disk.free)") }

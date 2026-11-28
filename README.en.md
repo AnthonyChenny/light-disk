@@ -13,7 +13,7 @@ A lightweight macOS menu bar utility that enables NTFS read/write access and let
 <img src="docs/screenshots/disks.jpg" alt="Data volumes with details, Finder and safe eject actions" width="380">
 <img src="docs/screenshots/settings.jpg" alt="Settings for login startup, automatic writing and component status" width="510">
 
-These are real screenshots from 0.1.2. The public Beta retains this interface. The local-signing notice shown in the UI accurately describes the Beta signing status.
+These are historical screenshots from 0.1.2. Version 0.1.4 adds local-disk and disk-image groups. The local-signing notice shown in the UI accurately describes the Beta signing status.
 
 ## Features
 
@@ -22,6 +22,12 @@ These are real screenshots from 0.1.2. The public Beta retains this interface. T
 - View capacity, access state and disk details; safely eject disks. About four normal cards fit on a regular screen.
 - Optional launch at login. No account, advertising, telemetry or cloud sync.
 - NTFS-3G with the macFUSE FSKit backend; no automatic kernel-extension fallback. Unsafe volumes are not taken over for writing.
+
+## Local storage and installer images (0.1.4 Beta)
+
+- **Local disk**: shows total and free capacity for the current startup disk with a Finder action and no eject control. APFS uses shared container capacity and one startup card, without duplicate Data, Preboot, VM or Recovery cards. Free capacity excludes some purgeable space, so it may differ from macOS Storage settings.
+- **External disks**: existing NTFS/exFAT behavior is retained.
+- **Disk images**: opening a DMG adds its mounted installer volume automatically. Eject safely detaches the whole image; busy images require closing files and retrying. Installed Apps in Applications are not disk images; a standalone PKG creates no image card.
 
 ## Requirements
 
@@ -40,7 +46,7 @@ These are real screenshots from 0.1.2. The public Beta retains this interface. T
 | Order | File | Download |
 |---|---|---|
 | ① | Official `macfuse-5.5.0.dmg` | [Download macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg) ([official release](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)) |
-| ② | `light-disk-0.1.3-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.3-beta.1/light-disk-0.1.3-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.3-beta.1)) |
+| ② | `light-disk-0.1.4-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)) |
 
 ### Step 1: Install macFUSE
 
@@ -52,7 +58,7 @@ Open **System Settings → General → Login Items & Extensions → File System 
 
 ### Step 3: Install light-disk
 
-Open `light-disk-0.1.3-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
+Open `light-disk-0.1.4-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
 
 ### Step 4: Authorize disk access
 
@@ -74,7 +80,7 @@ Open **Finder → Applications → 轻盘**, click its disk icon in the top menu
 
 The original Swift code is [MIT-licensed](LICENSE). NTFS-3G and our modifications retain their GPL/LGPL terms. macFUSE is a separate dependency with its own license, including restrictions on commercial binary bundling. **MIT does not cover the entire dependency collection.** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The only manually uploaded Release attachment is the DMG for end users. GitHub automatically provides two `Source code` archives for developers, including the tagged engine source, modifications and build scripts; they are not installation downloads. The hash is in the release notes. Local build/audit files remain in ignored `dist/`. [Current release notes](docs/releases/v0.1.3-beta.1.md)
+The only manually uploaded Release attachment is the DMG for end users. GitHub automatically provides two `Source code` archives for developers, including the tagged engine source, modifications and build scripts; they are not installation downloads. The hash is in the release notes. Local build/audit files remain in ignored `dist/`. [Current release notes](docs/releases/v0.1.4-beta.1.md)
 
 ## Validation and limitations
 

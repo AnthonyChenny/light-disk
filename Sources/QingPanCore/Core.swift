@@ -117,6 +117,16 @@ public struct DiskVolume: Identifiable, Equatable {
     public let whole: Bool
     public let writableMedia: Bool
     public let raw: [String: String]
+    public var isStartup: Bool { raw["QingPanStartup"] == "yes" }
+    public var kind: DiskKind { isStartup || isInternal ? .local : isImage ? .image : .external }
+    public var canEject: Bool { !isInternal && !isStartup }
+    public var canEnableNTFSWrite: Bool { isNTFS && !isInternal && !isImage && !whole && !isStartup }
+    public var ejectDevice: String {
+        if let target = raw["QingPanEjectDevice"] { return target }
+        if let parent = raw["ParentWholeDisk"] { return parent }
+        guard let range = id.range(of: "\\Adisk[0-9]+", options: .regularExpression) else { return id }
+        return String(id[range])
+    }
     public var isNTFS: Bool { format.lowercased().contains("ntfs") }
     public var isMounted: Bool { !mountPoint.isEmpty }
     public var isManagedMount: Bool { DiskInventory.sourceIdentifier(mountPoint: mountPoint) == id }
@@ -129,8 +139,8 @@ public struct DiskVolume: Identifiable, Equatable {
         // Partition UUID remains available while a volume is unmounted.
         uuid = info["DiskUUID"] as? String ?? info["VolumeUUID"] as? String ?? ""
         mountPoint = info["MountPoint"] as? String ?? ""
-        size = (info["TotalSize"] as? NSNumber)?.int64Value ?? 0
-        free = (info["FreeSpace"] as? NSNumber)?.int64Value ?? (info["VolumeFreeSpace"] as? NSNumber)?.int64Value ?? 0
+        size = (info["APFSContainerSize"] as? NSNumber)?.int64Value ?? (info["TotalSize"] as? NSNumber)?.int64Value ?? 0
+        free = (info["APFSContainerFree"] as? NSNumber)?.int64Value ?? (info["FreeSpace"] as? NSNumber)?.int64Value ?? (info["VolumeFreeSpace"] as? NSNumber)?.int64Value ?? 0
         if let writable = info["WritableVolume"] as? Bool { readOnly = !writable }
         else { readOnly = info["ReadOnlyVolume"] as? Bool ?? true }
         if let writable = info["WritableMedia"] as? Bool { writableMedia = writable }
@@ -141,7 +151,47 @@ public struct DiskVolume: Identifiable, Equatable {
         raw = info.reduce(into: [:]) { if let s = $1.value as? String { $0[$1.key] = s } }
     }
     public static func == (a: DiskVolume, b: DiskVolume) -> Bool {
-        a.id == b.id && a.mountPoint == b.mountPoint && a.readOnly == b.readOnly && a.free == b.free && a.name == b.name && a.format == b.format
+        a.id == b.id && a.mountPoint == b.mountPoint && a.readOnly == b.readOnly && a.free == b.free && a.size == b.size && a.name == b.name && a.format == b.format && a.kind == b.kind && a.ejectDevice == b.ejectDevice
+    }
+}
+
+public enum DiskKind: CaseIterable, Hashable {
+    case local, external, image
+}
+
+// Presentation inventory is separate from the helper's external-NTFS policy.
+public enum DiskListInventory {
+    public static func imageDevices(images: [[String: Any]]) -> [String: String] {
+        var result: [String: String] = [:]
+        for image in images {
+            let entities = image["system-entities"] as? [[String: Any]] ?? []
+            let ids = entities.compactMap { ($0["dev-entry"] as? String)?.replacingOccurrences(of: "/dev/", with: "") }
+            guard let root = ids.first(where: { $0.range(of: "\\Adisk[0-9]+\\z", options: .regularExpression) != nil }) else { continue }
+            for id in ids { result[id] = root }
+        }
+        return result
+    }
+
+    public static func normalize(records: [[String: Any]], startup: [String: Any]?) -> [DiskVolume] {
+        var result: [DiskVolume] = []
+        let startupContainer = startup?["APFSContainerReference"] as? String
+        if var startup, startup["MountPoint"] as? String == "/",
+           !(startup["DeviceIdentifier"] as? String ?? "").isEmpty {
+            startup["QingPanStartup"] = "yes"
+            result.append(DiskVolume(info: startup))
+        }
+        // Whole-device filesystem images (without a partition table) are valid
+        // Finder volumes too. Keep the privileged inventory's whole-disk filter.
+        let wholeImages = records.map { DiskVolume(info: $0) }.filter { $0.whole && $0.isImage }
+        let volumes = DiskInventory.normalize(records: records, includeImages: true) + wholeImages
+        result += volumes.filter { disk in
+            guard !disk.id.isEmpty, !disk.format.isEmpty, disk.raw["Content"] != "EFI" else { return false }
+            guard disk.mountPoint != "/", !disk.mountPoint.hasPrefix("/System/Volumes/") else { return false }
+            if let startupContainer, disk.raw["APFSContainerReference"] == startupContainer { return false }
+            if disk.isImage { return disk.isMounted && DiskInventory.sourceIdentifier(mountPoint: disk.mountPoint) == nil }
+            return true
+        }
+        return result
     }
 }
 

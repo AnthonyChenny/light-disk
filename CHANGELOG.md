@@ -1,5 +1,14 @@
 # Changelog / 更新记录
 
+## 0.1.4-beta.1 — 2026-11-28
+
+- 增加本机启动盘容量、可用空间；APFS 使用共享容器容量，避免系统快照显示 0 可用及系统/数据卷重复。
+- 按本机磁盘、外接磁盘和磁盘映像分组；本机盘没有推出或 NTFS 写入接管操作。
+- 显示已挂载 HFS+/APFS 等 DMG，安全推出整个映像；推出前核对身份，占用时不强制卸载。
+- 更新中英文使用说明；macFUSE 与 NTFS 外接实盘校验范围保持不变。
+
+Startup disk capacity and free space, a grouped disk list, and safe eject for mounted disk images.
+
 ## 0.1.3-beta.1 — 2026-11-20
 
 首次整理为公开开源 Beta / First public-source Beta preparation.

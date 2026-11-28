@@ -6,13 +6,23 @@ private let accent = Color(red: 0.12, green: 0.40, blue: 0.94)
 // Use the property wrapper explicitly; CLT's SDK lacks the newer State macro plugin.
 private typealias ViewState<Value> = SwiftUI.State<Value>
 
+private extension DiskKind {
+    var title: String {
+        switch self { case .local: return "本机磁盘"; case .external: return "外接磁盘"; case .image: return "磁盘映像" }
+    }
+    var symbol: String {
+        switch self { case .local: return "internaldrive.fill"; case .external: return "externaldrive.fill"; case .image: return "opticaldiscdrive.fill" }
+    }
+}
+
 struct MenuPanel: View {
     @ObservedObject var model: AppModel
     let showSettings: () -> Void
     var maximumHeight: CGFloat = 760
     private var listHeight: CGFloat {
         let rows = min(4, model.volumes.count)
-        let desired = CGFloat(rows * 124 + max(0, rows - 1) * 10 + 50)
+        let groups = Set(model.volumes.map(\.kind)).count
+        let desired = CGFloat(rows * 124 + max(0, rows - 1) * 10 + groups * 26 + 32)
         let chrome: CGFloat = model.componentReady ? 124 : 228
         return min(desired, max(140, maximumHeight - chrome))
     }
@@ -23,8 +33,8 @@ struct MenuPanel: View {
                     .frame(width: 38, height: 38).background(accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("轻盘").font(.system(size: 17, weight: .semibold))
-                    Text(model.notice ?? "连接硬盘，继续工作").font(.system(size: 11)).foregroundStyle(.secondary)
-                        .lineLimit(1).help(model.notice ?? "连接硬盘，继续工作")
+                    Text(model.notice ?? "磁盘空间与安全推出").font(.system(size: 11)).foregroundStyle(.secondary)
+                        .lineLimit(1).help(model.notice ?? "查看本机空间、外接硬盘与已挂载的 DMG")
                 }
                 Spacer()
                 Button { model.refresh(); model.checkComponents() } label: {
@@ -35,11 +45,17 @@ struct MenuPanel: View {
             if model.volumes.isEmpty { emptyState } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("外接磁盘").font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
-                            Spacer(); Text("\(model.volumes.count) 个数据分卷").font(.system(size: 11)).foregroundStyle(.tertiary)
-                        }.padding(.horizontal, 2).padding(.top, 3)
-                        ForEach(model.volumes) { disk in DiskCard(disk: disk, model: model) }
+                        ForEach(DiskKind.allCases, id: \.self) { kind in
+                            let disks = model.volumes.filter { $0.kind == kind }
+                                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                            if !disks.isEmpty {
+                                HStack {
+                                    Text(kind.title).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+                                    Spacer(); Text("\(disks.count) 个").font(.system(size: 11)).foregroundStyle(.tertiary)
+                                }.padding(.horizontal, 2).padding(.top, 3)
+                                ForEach(disks) { disk in DiskCard(disk: disk, model: model) }
+                            }
+                        }
                     }.padding(16)
                 }.frame(height: listHeight)
             }
@@ -90,11 +106,11 @@ struct DiskCard: View {
     @ViewState private var showingDetails = false
     var working: Bool { model.busy.contains(disk.id) }
     var ejecting: Bool { model.ejecting.contains(disk.id) }
-    var status: String { !disk.isMounted ? "未挂载" : disk.readOnly ? "只读" : "可读写" }
+    var status: String { disk.isStartup ? "本机启动盘" : !disk.isMounted ? "未挂载" : disk.readOnly ? "只读" : "可读写" }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: "externaldrive.fill").font(.system(size: 24)).foregroundStyle(disk.isNTFS ? accent : .secondary)
+                Image(systemName: disk.kind.symbol).font(.system(size: 24)).foregroundStyle(disk.isNTFS ? accent : .secondary)
                     .frame(width: 36, height: 34)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(disk.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
@@ -103,7 +119,7 @@ struct DiskCard: View {
                         Text("·").foregroundStyle(.tertiary)
                         if working { ProgressView().controlSize(.mini) }
                         Text(ejecting ? "正在推出…" : working ? "正在启用写入…" : status).font(.system(size: 10))
-                            .foregroundStyle(working ? Color.secondary : disk.readOnly ? Color.orange : Color.green)
+                            .foregroundStyle(working || disk.kind == .local ? Color.secondary : disk.readOnly ? Color.orange : Color.green)
                     }
                 }
                 Spacer(minLength: 0)
@@ -133,11 +149,13 @@ struct DiskCard: View {
             HStack(spacing: 8) {
                 Button { model.open(disk) } label: { Label("在 Finder 打开", systemImage: "folder").frame(maxWidth: .infinity) }
                     .disabled(!disk.isMounted || working)
-                if disk.isNTFS && (disk.readOnly || !disk.isMounted) {
+                if disk.canEnableNTFSWrite && (disk.readOnly || !disk.isMounted) {
                     Button("启用写入") { model.mount(disk) }.disabled(!model.componentReady || working)
                 }
-                Button { model.eject(disk) } label: { Label(ejecting ? "推出中" : "推出", systemImage: "eject") }
-                    .help("安全推出整块硬盘，完成后可以拔线").disabled(working)
+                if disk.canEject {
+                    Button { model.eject(disk) } label: { Label(ejecting ? "推出中" : "推出", systemImage: "eject") }
+                        .help(disk.isImage ? "安全推出此磁盘映像及其所有分卷" : "安全推出整块硬盘，完成后可以拔线").disabled(working)
+                }
             }.controlSize(.small).frame(minHeight: 22)
         }
         .padding(12).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
@@ -154,10 +172,19 @@ private struct DiskDetails: View {
             Text("磁盘详情").font(.system(size: 14, weight: .semibold))
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 9) {
                 item("名称", disk.name)
+                item("类型", disk.kind.title)
                 item("格式", disk.format.uppercased())
                 item("设备", disk.id)
                 if disk.isMounted { item("位置", disk.mountPoint) }
+                if disk.size > 0 {
+                    item("总容量", ByteCountFormatter.string(fromByteCount: disk.size, countStyle: .decimal))
+                    item("可用空间", ByteCountFormatter.string(fromByteCount: disk.free, countStyle: .decimal))
+                }
             }.font(.system(size: 11))
+            if disk.format.lowercased() == "apfs" {
+                Text("APFS 容量与可用空间按共享容器统计，不重复累加系统与数据分卷。")
+                    .font(.system(size: 10)).foregroundStyle(.secondary)
+            }
             if let message {
                 Divider()
                 Text(message).font(.system(size: 11)).foregroundStyle(.secondary).textSelection(.enabled)
