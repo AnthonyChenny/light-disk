@@ -5,6 +5,24 @@ set -eu
 /usr/sbin/chown root:wheel /Library/PrivilegedHelperTools/local.qingpan.helper /Library/LaunchDaemons/local.qingpan.helper.plist
 /bin/chmod 755 /Library/PrivilegedHelperTools/local.qingpan.helper
 /bin/chmod 644 /Library/LaunchDaemons/local.qingpan.helper.plist
-/bin/launchctl bootout system/local.qingpan.helper 2>/dev/null || true
-/bin/launchctl bootstrap system /Library/LaunchDaemons/local.qingpan.helper.plist
-exit 0
+
+domain=system
+label=local.qingpan.helper
+plist="/Library/LaunchDaemons/$label.plist"
+service="$domain/$label"
+if /bin/launchctl print "$service" >/dev/null 2>&1; then
+    /bin/launchctl bootout "$service"
+fi
+
+# bootout can return while launchd is still removing the previous service.
+remaining=30
+while /bin/launchctl print "$service" >/dev/null 2>&1; do
+    if [ "$remaining" -eq 0 ]; then
+        echo '轻盘旧版读写服务退出超时，请稍后重新运行安装包。' >&2
+        exit 1
+    fi
+    /bin/sleep 1
+    remaining=$((remaining - 1))
+done
+
+exec /bin/launchctl bootstrap "$domain" "$plist"

@@ -1,4 +1,4 @@
-light-disk / 轻盘 0.1.4-beta.1
+light-disk / 轻盘 0.1.4-beta.2
 
 # 安装、升级与卸载
 
@@ -6,12 +6,12 @@ light-disk / 轻盘 0.1.4-beta.1
 
 ## 1. 下载与核对
 
-仅面向 Apple Silicon；完整实测系统是 macOS 27.0.1。本安装包版本为 `0.1.4-beta.1`，文件名 `light-disk-0.1.4-beta.1-arm64.dmg`。构建目标 15.4+ 不等于每个系统版本均已验证。
+仅面向 Apple Silicon；完整实测系统是 macOS 27.0.1。本安装包版本为 `0.1.4-beta.2`，文件名 `light-disk-0.1.4-beta.2-arm64.dmg`。构建目标 15.4+ 不等于每个系统版本均已验证。
 
-在[本版发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)可下载对应的 DMG 并查看校验值。终端进入下载目录后可执行：
+在[本版发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.2)可下载对应的 DMG 并查看校验值。终端进入下载目录后可执行：
 
 ```sh
-shasum -a 256 light-disk-0.1.4-beta.1-arm64.dmg
+shasum -a 256 light-disk-0.1.4-beta.2-arm64.dmg
 ```
 
 将输出与同一 Release 说明中的校验值对比。源码 ZIP 包含该版引擎对应源码与补丁，不是普通用户安装必需文件。

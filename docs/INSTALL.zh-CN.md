@@ -13,7 +13,7 @@
 | 顺序 | 下载什么 | 点击下载 |
 |---|---|---|
 | ① | 官方 macFUSE 5.5.0，文件名 `macfuse-5.5.0.dmg` | [下载 macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg)（[官方发布页](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)） |
-| ② | 轻盘 Beta，文件名 `light-disk-0.1.4-beta.1-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)） |
+| ② | 轻盘 Beta，文件名 `light-disk-0.1.4-beta.2-arm64.dmg` | [下载轻盘](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.2/light-disk-0.1.4-beta.2-arm64.dmg)（[本项目发布页](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.2)） |
 
 ### 第一步：安装 macFUSE
 
@@ -25,7 +25,7 @@
 
 ### 第三步：安装轻盘
 
-双击 `light-disk-0.1.4-beta.1-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
+双击 `light-disk-0.1.4-beta.2-arm64.dmg`，再双击里面的 **`安装轻盘.pkg`**，按“继续 → 安装”完成管理员认证。这一步会把轻盘放进“应用程序”，并安装 NTFS 引擎和辅助服务。不要只找一个 App 拖过去；也不需要重复下载独立 `.pkg`。
 
 ### 第四步：允许轻盘访问硬盘
 

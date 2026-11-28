@@ -1,5 +1,11 @@
 # Changelog / 更新记录
 
+## 0.1.4-beta.2 — 2026-11-28
+
+升级时，安装器会等待旧版 NTFS 后台服务退出，再注册新版服务。遇到 0.1.4-beta.1 安装失败的用户，可直接运行新版 DMG 内的安装包。
+
+The installer waits for the previous NTFS helper to unload before registering the new one. Run the installer in this DMG to recover from a failed 0.1.4-beta.1 upgrade.
+
 ## 0.1.4-beta.1 — 2026-11-28
 
 - 增加本机启动盘容量、可用空间；APFS 使用共享容器容量，避免系统快照显示 0 可用及系统/数据卷重复。

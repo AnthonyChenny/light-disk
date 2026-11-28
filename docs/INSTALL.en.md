@@ -13,7 +13,7 @@ Apple Silicon (M series) only. Full local validation used macOS 27.0.1; 15.4+ is
 | Order | File | Download |
 |---|---|---|
 | ① | Official `macfuse-5.5.0.dmg` | [Download macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg) ([official release](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)) |
-| ② | `light-disk-0.1.4-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)) |
+| ② | `light-disk-0.1.4-beta.2-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.2/light-disk-0.1.4-beta.2-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.2)) |
 
 ### Step 1: Install macFUSE
 
@@ -25,7 +25,7 @@ Open **System Settings → General → Login Items & Extensions → File System 
 
 ### Step 3: Install light-disk
 
-Open `light-disk-0.1.4-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
+Open `light-disk-0.1.4-beta.2-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
 
 ### Step 4: Authorize disk access
 

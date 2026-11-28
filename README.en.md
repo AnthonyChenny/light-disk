@@ -46,7 +46,7 @@ These are historical screenshots from 0.1.2. Version 0.1.4 adds local-disk and d
 | Order | File | Download |
 |---|---|---|
 | ① | Official `macfuse-5.5.0.dmg` | [Download macFUSE](https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg) ([official release](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)) |
-| ② | `light-disk-0.1.4-beta.1-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.1/light-disk-0.1.4-beta.1-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.1)) |
+| ② | `light-disk-0.1.4-beta.2-arm64.dmg` | [Download light-disk](https://github.com/AnthonyChenny/light-disk/releases/download/v0.1.4-beta.2/light-disk-0.1.4-beta.2-arm64.dmg) ([project release](https://github.com/AnthonyChenny/light-disk/releases/tag/v0.1.4-beta.2)) |
 
 ### Step 1: Install macFUSE
 
@@ -58,7 +58,7 @@ Open **System Settings → General → Login Items & Extensions → File System 
 
 ### Step 3: Install light-disk
 
-Open `light-disk-0.1.4-beta.1-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
+Open `light-disk-0.1.4-beta.2-arm64.dmg` and double-click **`安装轻盘.pkg`** (Install QingPan) inside. Follow Continue → Install and authenticate. This installs the App in Applications, together with the engine and helper. Do not just drag an App; you do not need a second standalone `.pkg` download.
 
 ### Step 4: Authorize disk access
 
@@ -80,7 +80,7 @@ Open **Finder → Applications → 轻盘**, click its disk icon in the top menu
 
 The original Swift code is [MIT-licensed](LICENSE). NTFS-3G and our modifications retain their GPL/LGPL terms. macFUSE is a separate dependency with its own license, including restrictions on commercial binary bundling. **MIT does not cover the entire dependency collection.** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The only manually uploaded Release attachment is the DMG for end users. GitHub automatically provides two `Source code` archives for developers, including the tagged engine source, modifications and build scripts; they are not installation downloads. The hash is in the release notes. Local build/audit files remain in ignored `dist/`. [Current release notes](docs/releases/v0.1.4-beta.1.md)
+The only manually uploaded Release attachment is the DMG for end users. GitHub automatically provides two `Source code` archives for developers, including the tagged engine source, modifications and build scripts; they are not installation downloads. The hash is in the release notes. Local build/audit files remain in ignored `dist/`. [Current release notes](docs/releases/v0.1.4-beta.2.md)
 
 ## Validation and limitations
 

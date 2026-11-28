@@ -21,7 +21,7 @@ version = (source / 'VERSION').read_text().strip()
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-beta\.[0-9]+)?', version):
     raise RuntimeError('Invalid release version')
 package_version = version.split('-')[0]
-build_number = '5'
+build_number = '6'
 license_path = args.macfuse_license or source / 'ThirdParty/macFUSE-LICENSE.txt'
 work = args.work.resolve()
 output = args.output.resolve()

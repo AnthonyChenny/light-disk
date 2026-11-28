@@ -37,3 +37,9 @@ GitHub Actions subsequently passed repository checks, a release build and policy
 - Local release packaging checks covered DMG verification, package content, ad-hoc signatures and App/helper hash pairing. The installed app was left in place during validation.
 
 Existing toolchain warnings about missing optional CommandLineTools framework/library search paths did not prevent the release build. On macOS 27, hdiutil emits a deprecation notice for image creation/attachment while those operations still complete. This does not extend filesystem write, clean installation or OS-version coverage beyond the prior records.
+
+## 0.1.4-beta.2 installer validation — 2026-11-28
+
+The 0.1.4-beta.1 upgrade reached the postinstall script and failed when launchd rejected bootstrap while the old helper was still unloading. The packaged fix was tested on macOS 27.0.1 in a disposable user launchd domain. A test service delayed its exit by 2.4 seconds. The original immediate bootstrap failed, and the updated script waited for removal before starting a new process. Registration with no prior service also passed.
+
+The final DMG and PKG were verified, including the packaged postinstall script, App version, and App/helper signature pairing. Repository validation and 58 policy checks passed.
